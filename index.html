@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PaybackMD: line of credit and student loan calculator</title>
+<meta name="description" content="A free calculator for Canadian medical students. See what your line of credit and student loans will cost, when you will be debt free, and the salary it takes to pay it all back.">
+<meta name="theme-color" content="#0b3d36">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PaybackMD">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ee;--surface:#ffffff;--ink:#14231f;--muted:#586a64;--line:#d5ddd8;--accent:#0b6e5f;--bar:#0b3d36;--barink:#f1f7f4;--principal:#2f5d8a;--interest:#c2571a;--loan:#0f9d87;--warn:#9a3412;
+--display:"Bricolage Grotesque","Inter Display","Avenir Next","Segoe UI",sans-serif;--body:"IBM Plex Sans","Inter","Segoe UI",system-ui,sans-serif;--tab:64px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1311;--surface:#16201d;--ink:#e6efe9;--muted:#93a59e;--line:#2a3833;--accent:#4fc3a8;--bar:#0a2a25;--barink:#e6efe9;--principal:#6fa3d8;--interest:#f0914e;--loan:#3fd0b6;--warn:#fdba74;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h2{font-size:1.15rem;font-weight:600}
+a{color:var(--accent)}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+.top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--barink);padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{flex:none}
+.brand b{font-family:var(--display);font-weight:800;font-size:1.2rem;letter-spacing:-.01em}
+.brand span{margin-left:auto;font-size:.75rem;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+.live{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
+.live small{font-size:.78rem;opacity:.8}
+.live strong{font-family:var(--display);font-weight:800;font-size:1.5rem;letter-spacing:-.01em}
+.mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.18);margin-top:8px}
+.mini i{display:block;height:100%;transition:width .25s}
+
+.views{flex:1;padding:16px 16px calc(var(--tab) + 28px + env(safe-area-inset-bottom))}
+.view{display:none;flex-direction:column;gap:14px}
+.view.on{display:flex;animation:in .18s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:6;width:100%;max-width:560px;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{height:var(--tab);border:0;background:none;color:var(--muted);font:500 .72rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected="true"]{color:var(--accent);font-weight:600}
+.tabs button[aria-selected="true"] svg{stroke-width:2.3}
+
+.label{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,12vw,3.4rem);line-height:1;letter-spacing:-.02em;margin-top:4px}
+.split{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin-top:14px}
+.split i{display:block;height:100%;transition:width .25s}
+.c-p{background:var(--principal)}.c-n{background:var(--interest)}.c-l{background:var(--loan)}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:.92rem;margin-top:12px}
+.legend div{display:flex;justify-content:space-between;gap:10px}
+.legend b{font-weight:600;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.tile .k{font-size:.78rem;color:var(--muted);line-height:1.3}
+.tile .v{font-family:var(--display);font-weight:600;font-size:1.3rem;margin-top:4px;overflow-wrap:anywhere;line-height:1.15}
+.tile .s{font-size:.78rem;color:var(--muted);margin-top:4px;line-height:1.3}
+.alert{border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:.92rem;font-weight:500;margin-top:12px}
+[hidden]{display:none!important}
+
+.chart svg{display:block;width:100%;height:auto;margin-top:8px}
+.chart text{font:500 11px var(--body);fill:var(--muted)}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .ph{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 4}
+.chart .phl{fill:var(--ink);font-weight:600}
+.keys{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;margin-top:6px}
+
+.say p{margin:8px 0 0}
+.say strong{font-family:var(--display);font-weight:600;font-size:1.06em}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+td,th{padding:8px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+tr:first-child td,tr:first-child th{border-top:0}
+td:last-child{text-align:right;font-weight:600;padding-left:12px}
+th{font-weight:600;font-size:.8rem;color:var(--muted)}
+
+fieldset{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:14px 16px 16px;margin:0;min-width:0}
+legend{font-family:var(--display);font-weight:600;font-size:1.02rem;padding:0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:430px){.grid{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.wide{grid-column:1/-1}
+.f label{font-size:.9rem;font-weight:500}
+.f small{color:var(--muted);font-size:.8rem;line-height:1.35}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;min-height:48px}
+.in:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.in span{color:var(--muted);font-size:.95rem;white-space:nowrap}
+.in input,.in select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums;padding:10px 6px;outline:none}
+.in select{padding-left:0}
+.note{margin-top:12px;font-size:.95rem}
+.note b{color:var(--accent);font-family:var(--display);font-size:1.12rem}
+.switch{display:flex;align-items:center;gap:12px;font-weight:500}
+.switch input{width:22px;height:22px;accent-color:var(--accent)}
+.rules h3{font-size:1rem;font-weight:600}
+.rules ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+.rules .tbl{overflow-x:auto;margin-top:8px}
+.rules td:last-child{font-weight:400;text-align:left}
+.rules td:first-child{font-weight:600;white-space:nowrap;padding-right:12px}
+.fine{font-size:.8rem;color:var(--muted)}
+.fine ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+  <div class="brand">
+    <svg width="28" height="28" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#4fc3a8"/><path d="M14 20h12v10h12v10h12v8" fill="none" stroke="#0b3d36" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="48" r="5" fill="#0b3d36"/></svg>
+    <b>PaybackMD</b><span>Canada</span>
+  </div>
+  <div class="live" aria-live="polite"><small>Owed when residency ends</small><strong id="lTotal"></strong></div>
+  <div class="mini" aria-hidden="true"><i class="c-l" id="mL"></i><i class="c-p" id="mP"></i><i class="c-n" id="mN"></i></div>
+</header>
+
+<main class="views">
+
+<section class="view on" id="v-summary" role="tabpanel" aria-labelledby="t-summary">
+  <div class="card">
+    <div class="label">You will owe when residency ends</div>
+    <div class="big" id="oOwe"></div>
+    <div class="split" aria-hidden="true"><i class="c-l" id="bL"></i><i class="c-p" id="bP"></i><i class="c-n" id="bN"></i></div>
+    <div class="legend">
+      <div id="rowL"><span><span class="dot c-l"></span>Student loans</span><b id="oLoan"></b></div>
+      <div><span><span class="dot c-p"></span>Line of credit, what you borrowed</span><b id="oPrin"></b></div>
+      <div><span><span class="dot c-n"></span>Line of credit, interest</span><b id="oInt"></b></div>
+    </div>
+    <div class="alert" id="oWarn" hidden></div>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><div class="k">Owed at graduation</div><div class="v" id="oGrad"></div><div class="s" id="oGradS"></div></div>
+    <div class="tile"><div class="k">Monthly payments in residency</div><div class="v" id="oResM"></div><div class="s" id="oResS"></div></div>
+    <div class="tile"><div class="k">Debt free</div><div class="v" id="oFree"></div><div class="s" id="oFreeS"></div></div>
+    <div class="tile"><div class="k">Pre-tax salary it uses up</div><div class="v" id="oPre"></div><div class="s" id="oPreS"></div></div>
+  </div>
+
+  <div class="card chart">
+    <h2>Your debt over time</h2>
+    <div class="keys"><span><span class="dot c-l"></span>Student loans</span><span><span class="dot c-p"></span>Borrowed on the line</span><span><span class="dot c-n"></span>Interest</span></div>
+    <div id="chart" role="img" aria-label="Chart of total debt from today until it is paid off"></div>
+  </div>
+
+  <div class="card say">
+    <h2>You pay it back with after-tax money</h2>
+    <p id="oTaxA"></p>
+    <p id="oTaxB" class="muted"></p>
+  </div>
+
+  <div class="card">
+    <h2>Where the money goes</h2>
+    <table style="margin-top:8px">
+      <tr><td>Borrowed on the line of credit</td><td id="tBor"></td></tr>
+      <tr><td>Government student loans</td><td id="tSL"></td></tr>
+      <tr><td>Interest on the line of credit</td><td id="tInt"></td></tr>
+      <tr><td>Interest on student loans</td><td id="tSLI"></td></tr>
+      <tr><td>Total you pay back</td><td id="tAll"></td></tr>
+      <tr><td>Line of credit interest per $1 borrowed</td><td id="tPer"></td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="view" id="v-loc" role="tabpanel" aria-labelledby="t-loc">
+ <form id="fLoc" novalidate style="display:flex;flex-direction:column;gap:14px">
+  <fieldset>
+    <legend>Interest rate</legend>
+    <div class="grid">
+      <div class="f">
+        <label for="prime">Prime rate</label>
+        <div class="in"><input id="prime" type="number" inputmode="decimal" step="0.05" min="0" max="25" value="4.95"><span>%</span></div>
+        <small>4.95% at the big banks since December 10, 2026. <a href="https://www.ratehub.ca/prime-rate" rel="noopener" target="_blank">Check today's prime</a></small>
+      </div>
+      <div class="f">
+        <label for="spread">Your rate compared with prime</label>
+        <div class="in"><input id="spread" type="number" inputmode="decimal" step="0.05" min="-5" max="10" value="-0.25"><span>%</span></div>
+        <small>Most medical student lines are prime minus 0.25. Type 0 for prime.</small>
+      </div>
+    </div>
+    <div class="note">Your line charges <b id="oRate"></b> a year.</div>
+  </fieldset>
+  <fieldset>
+    <legend>Medical school</legend>
+    <div class="grid">
+      <div class="f">
+        <label for="owed">Borrowed so far</label>
+        <div class="in"><span>$</span><input id="owed" type="number" inputmode="numeric" step="1000" min="0" value="80000"></div>
+      </div>
+      <div class="f">
+        <label for="more">Still expect to borrow</label>
+        <div class="in"><span>$</span><input id="more" type="number" inputmode="numeric" step="1000" min="0" value="120000"></div>
+        <small>Spread evenly until you graduate.</small>
+      </div>
+      <div class="f">
+        <label for="msYears">Years until graduation</label>
+        <div class="in"><input id="msYears" type="number" inputmode="decimal" step="0.5" min="0" max="6" value="2.5"><span>years</span></div>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Residency</legend>
+    <div class="grid">
+      <div class="f">
+        <label for="resYears">Length of residency</label>
+        <div class="in"><input id="resYears" type="number" inputmode="decimal" step="1" min="0" max="10" value="5"><span>years</span></div>
+        <small>Family medicine is 2. Most Royal College programs are 5.</small>
+      </div>
+      <div class="f">
+        <label for="resPay">Monthly payment on the line</label>
+        <div class="in"><span>$</span><input id="resPay" type="number" inputmode="numeric" step="50" min="0" value="0"></div>
+        <small>Usually not much. At 0, interest is added to the balance.</small>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>As a staff physician</legend>
+    <div class="grid">
+      <div class="f">
+        <label for="staffPay">Monthly payment on the line</label>
+        <div class="in"><span>$</span><input id="staffPay" type="number" inputmode="numeric" step="250" min="0" value="5000"></div>
+      </div>
+      <div class="f">
+        <label for="income">Salary you expect to draw</label>
+        <div class="in"><span>$</span><input id="income" type="number" inputmode="numeric" step="10000" min="0" value="350000"></div>
+        <small>A year, before tax. Early staff usually pay themselves salary, not dividends.</small>
+      </div>
+      <div class="f wide">
+        <label for="prov">Where you will pay tax</label>
+        <div class="in"><select id="prov">
+          <option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="MB">Manitoba</option>
+          <option value="NB">New Brunswick</option><option value="NL">Newfoundland and Labrador</option><option value="NT">Northwest Territories</option>
+          <option value="NS">Nova Scotia</option><option value="NU">Nunavut</option><option value="ON" selected>Ontario</option>
+          <option value="PE">Prince Edward Island</option><option value="QC">Quebec</option><option value="SK">Saskatchewan</option>
+          <option value="YT">Yukon</option><option value="XX">Other: I will enter my own tax rate</option>
+        </select></div>
+      </div>
+      <div class="f wide" id="flatWrap" hidden>
+        <label for="flat">Your tax rate on this money</label>
+        <div class="in"><input id="flat" type="number" inputmode="decimal" step="0.5" min="0" max="80" value="45"><span>%</span></div>
+        <small>For work outside Canada, or a number from your accountant.</small>
+      </div>
+    </div>
+  </fieldset>
+ </form>
+</section>
+
+<section class="view" id="v-loans" role="tabpanel" aria-labelledby="t-loans">
+ <form id="fLoans" novalidate style="display:flex;flex-direction:column;gap:14px">
+  <div class="card">
+    <label class="switch" for="hasSL"><input type="checkbox" id="hasSL" checked>I have government student loans</label>
+  </div>
+  <div id="slBody" style="display:flex;flex-direction:column;gap:14px">
+  <div class="card" aria-live="polite">
+    <div class="label">Minimum payment once payments start</div>
+    <div class="big" id="sMin"></div>
+    <div class="legend">
+      <div><span>Federal part, interest free</span><b id="sMinF"></b></div>
+      <div><span id="sMinPL">Provincial part</span><b id="sMinP"></b></div>
+      <div><span>First payment</span><b id="sFirst"></b></div>
+      <div><span>Paid off</span><b id="sDone"></b></div>
+      <div><span>Interest you will pay</span><b id="sInt"></b></div>
+    </div>
+    <p class="muted" id="sTip" style="margin:12px 0 0;font-size:.92rem"></p>
+  </div>
+  <fieldset>
+    <legend>What you will owe at graduation</legend>
+    <div class="grid">
+      <div class="f">
+        <label for="slFed">Federal (Canada Student Loan)</label>
+        <div class="in"><span>$</span><input id="slFed" type="number" inputmode="numeric" step="1000" min="0" value="40000"></div>
+      </div>
+      <div class="f">
+        <label for="slProv">Provincial</label>
+        <div class="in"><span>$</span><input id="slProv" type="number" inputmode="numeric" step="1000" min="0" value="20000"></div>
+      </div>
+      <div class="f wide">
+        <label for="slWhere">Province that gave you the loan</label>
+        <div class="in"><select id="slWhere">
+          <option value="AB">Alberta</option><option value="BC">British Columbia</option><option value="MB">Manitoba</option>
+          <option value="NB">New Brunswick</option><option value="NL">Newfoundland and Labrador</option><option value="NS">Nova Scotia</option>
+          <option value="ON" selected>Ontario</option><option value="PE">Prince Edward Island</option><option value="QC">Quebec</option>
+          <option value="SK">Saskatchewan</option><option value="XX">Other: I will enter my own rate</option>
+        </select></div>
+        <small id="slRule"></small>
+      </div>
+      <div class="f wide" id="slRateWrap" hidden>
+        <label for="slRate">Interest rate on your provincial loan</label>
+        <div class="in"><input id="slRate" type="number" inputmode="decimal" step="0.05" min="0" max="25" value="0"><span>%</span></div>
+        <small>Use this for the territories or any loan with its own terms.</small>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>How you will pay it back</legend>
+    <div class="grid">
+      <div class="f">
+        <label for="slTerm">Years to pay it off</label>
+        <div class="in"><input id="slTerm" type="number" inputmode="decimal" step="0.5" min="1" max="14.5" value="9.5"><span>years</span></div>
+        <small>9.5 is standard. You can ask for up to 14.5.</small>
+      </div>
+      <div class="f wide">
+        <label for="slMode">During residency</label>
+        <div class="in"><select id="slMode">
+          <option value="standard" selected>Regular payments, starting 6 months after graduation</option>
+          <option value="defer">Paused until residency ends (a program like Ontario's)</option>
+          <option value="custom">Other: I will enter my own monthly payment</option>
+        </select></div>
+        <small id="slModeNote"></small>
+      </div>
+      <div class="f wide" id="slCustomWrap" hidden>
+        <label for="slCustom">Your monthly payment in residency</label>
+        <div class="in"><span>$</span><input id="slCustom" type="number" inputmode="numeric" step="25" min="0" value="200"></div>
+        <small>For reduced payments under the Repayment Assistance Plan or any other arrangement. Whatever is left is spread over your payback years once residency ends.</small>
+      </div>
+    </div>
+  </fieldset>
+  </div>
+ </form>
+</section>
+
+<section class="view rules" id="v-rules" role="tabpanel" aria-labelledby="t-rules">
+  <div class="card">
+    <h3>Federal student loans</h3>
+    <ul>
+      <li><b>No interest.</b> Not in school and not after. Permanent since April 1, 2023.</li>
+      <li><b>No payments for 6 months</b> after you finish school.</li>
+      <li><b>Standard payback is 9.5 years</b> (114 months). You can ask to stretch it to 14.5 years for a smaller payment.</li>
+      <li><b>Your minimum</b> is the balance divided by the months. $40,000 over 114 months is $351 a month.</li>
+      <li><b>Residency is not school.</b> Payments normally start 6 months after you get your MD. Confirm your status with the National Student Loans Service Centre.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Provincial student loans</h3>
+    <div class="tbl"><table>
+      <tr><th>Province</th><th>Interest after school</th></tr>
+      <tr><td>BC, MB, NB, NL, NS, PEI</td><td>None</td></tr>
+      <tr><td>Ontario</td><td>Prime plus 1%. It starts the day you leave school, including the 6 months before payments.</td></tr>
+      <tr><td>Saskatchewan</td><td>Prime on a floating rate. It also runs during the 6 months.</td></tr>
+      <tr><td>Alberta</td><td>Prime. No interest during its grace period.</td></tr>
+      <tr><td>Quebec</td><td>Prime plus 0.5%. Quebec runs its own program through your bank, with no federal part.</td></tr>
+      <tr><td>Territories</td><td>Each has its own program. Enter your own rate.</td></tr>
+    </table></div>
+    <p class="muted" style="margin:10px 0 0;font-size:.85rem">Rates can change with a budget. Your loan agreement is the final word.</p>
+  </div>
+  <div class="card">
+    <h3>Relief during residency</h3>
+    <ul>
+      <li><b>Ontario:</b> the Resident Loan Interest Relief Program pauses principal and interest on government loans from any province while you train. You agree to practise in Ontario for 5 years after. Break that and you repay the interest.</li>
+      <li><b>Prince Edward Island:</b> residents can apply to pause the provincial part. It is not retroactive, so apply before you start. The federal part is not included.</li>
+      <li><b>Everywhere else:</b> ask your provincial aid office before PGY1 starts.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>If the payment is too much</h3>
+    <ul>
+      <li>The <b>Repayment Assistance Plan</b> cuts or removes your payment based on family income.</li>
+      <li>No payment if gross family income is under <b>$3,866 a month</b> for one person or <b>$4,535</b> for two. Above that you may still get a reduced payment.</li>
+      <li>You reapply every 6 months through your loan account. Most resident salaries are above the one-person line.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Loan forgiveness</h3>
+    <ul>
+      <li>Family doctors and family medicine residents who work in an under-served rural or remote community can have up to <b>$60,000</b> of federal loan forgiven over 5 years.</li>
+      <li>It covers the federal part only, and you reapply each year.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Line of credit versus student loans</h3>
+    <ul>
+      <li>A bank line of credit charges interest from the first dollar, usually prime minus 0.25%, and unpaid interest is added to what you owe.</li>
+      <li>Interest on government student loans earns a tax credit. Interest on a bank line of credit does not.</li>
+      <li>Federal loans cost nothing to carry, so extra money does the most on whichever debt charges the highest rate.</li>
+    </ul>
+  </div>
+  <div class="card fine">
+    <b>Sources, checked December 2026</b>
+    <ul>
+      <li><a href="https://www.csnpe-nslsc.canada.ca/en/stages-of-a-loan" rel="noopener" target="_blank">National Student Loans Service Centre: stages of a loan</a></li>
+      <li><a href="https://www.canada.ca/en/employment-social-development/services/student-financial-aid/student-loan/student-loans/student-loans-repayment-assistance-plan.html" rel="noopener" target="_blank">Canada.ca: Repayment Assistance Plan</a></li>
+      <li><a href="https://www.canada.ca/en/employment-social-development/services/student-financial-aid/student-loan/student-loans/student-loans-forgiveness/amount.html" rel="noopener" target="_blank">Canada.ca: loan forgiveness for family doctors</a></li>
+      <li><a href="https://ontario.ca/page/pay-back-osap" rel="noopener" target="_blank">Ontario: pay back OSAP</a> and <a href="https://www.ontario.ca/page/resident-loan-interest-relief-program" rel="noopener" target="_blank">Resident Loan Interest Relief Program</a></li>
+      <li><a href="https://studentaid.alberta.ca/resources/repayment-essentials/interest-rates-for-student-loans-repayment/interest-rates/" rel="noopener" target="_blank">Alberta Student Aid: interest rates</a></li>
+      <li><a href="https://www.quebec.ca/en/education/student-financial-assistance/repayment/repaying-student-loan" rel="noopener" target="_blank">Quebec: repaying your student loan</a></li>
+      <li><a href="https://www.princeedwardisland.ca/en/information/workforce-and-advanced-learning/medical-residency-provincial-loan-repayment-relief" rel="noopener" target="_blank">PEI: medical residency loan relief</a></li>
+    </ul>
+  </div>
+  <div class="card fine">
+    <b>How the numbers are worked out</b>
+    <ul>
+      <li>Interest is charged monthly. Unpaid interest is added to the balance and earns interest itself.</li>
+      <li>Rates stay the same the whole way. Prime moves, so try a higher and a lower rate.</li>
+      <li>Payments cover interest first, then principal.</li>
+      <li>Tax uses 2026 federal and provincial income tax brackets with the basic personal amount, the Ontario surtax and health premium, and the Quebec abatement. It leaves out CPP, EI and other credits.</li>
+      <li>This is an estimate for planning. It is not financial or tax advice.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button role="tab" id="t-summary" data-v="summary" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M21 19H3"/></svg>Summary</button>
+  <button role="tab" id="t-loc" data-v="loc" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Line of credit</button>
+  <button role="tab" id="t-loans" data-v="loans" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5-9-5zM7 11.5V16c1.5 1.5 3.2 2 5 2s3.500-.5 5-2v-4.500"/></svg>Student loans</button>
+  <button role="tab" id="t-rules" data-v="rules" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 4h9l4 4v12H6zM14 4v5h5M9 13h7M9 17h7"/></svg>Rules</button>
+</nav>
+</div>
+
+<script id="logic">
+const FED={b:[58523,117045,181440,258482],r:[.14,.205,.26,.29,.33]};
+const PROV={
+AB:{n:'Alberta',b:[61200,154259,185111,246813,370220],r:[.08,.10,.12,.13,.14,.15],bpa:22769},
+BC:{n:'British Columbia',b:[50363,100728,115648,140430,190405,265545],r:[.056,.077,.105,.1229,.147,.168,.205],bpa:13216},
+MB:{n:'Manitoba',b:[47564,101200],r:[.108,.1275,.174],bpa:15780},
+NB:{n:'New Brunswick',b:[52333,104666,193861],r:[.094,.14,.16,.195],bpa:13664},
+NL:{n:'Newfoundland and Labrador',b:[44678,89354,159528,223340,285319,570638,1141275],r:[.087,.145,.158,.178,.198,.208,.213,.218],bpa:13094},
+NT:{n:'Northwest Territories',b:[53003,106009,172346],r:[.059,.086,.122,.1405],bpa:18198},
+NS:{n:'Nova Scotia',b:[30995,61991,97417,157124],r:[.0879,.1495,.1667,.175,.21],bpa:11932},
+NU:{n:'Nunavut',b:[55801,111602,181439],r:[.04,.07,.09,.115],bpa:19659},
+ON:{n:'Ontario',b:[53891,107785,150000,220000],r:[.0505,.0915,.1116,.1216,.1316],bpa:12989},
+PE:{n:'Prince Edward Island',b:[33928,65820,106890,142520,200000],r:[.095,.1347,.166,.1762,.19,.20],bpa:15000},
+QC:{n:'Quebec',b:[54345,108680,132245],r:[.14,.19,.24,.2575],bpa:18952},
+SK:{n:'Saskatchewan',b:[54532,155805],r:[.105,.125,.145],bpa:20381},
+YT:{n:'Yukon',b:[58523,117045,181440,500000],r:[.064,.09,.109,.128,.15],bpa:16452}};
+/* Provincial student loans: add = points over prime (null = no interest), graceInt = interest runs before payments start, grace = months before payments */
+const SLP={
+AB:{add:0,graceInt:false,grace:12,t:'Alberta charges prime. No interest during its 12 month grace period.'},
+BC:{add:null,graceInt:false,grace:6,t:'British Columbia charges no interest.'},
+MB:{add:null,graceInt:false,grace:6,t:'Manitoba charges no interest.'},
+NB:{add:null,graceInt:false,grace:6,t:'New Brunswick charges no interest.'},
+NL:{add:null,graceInt:false,grace:6,t:'Newfoundland and Labrador charges no interest.'},
+NS:{add:null,graceInt:false,grace:6,t:'Nova Scotia charges no interest.'},
+ON:{add:1,graceInt:true,grace:6,t:'Ontario charges prime plus 1%, starting the day you leave school.'},
+PE:{add:null,graceInt:false,grace:6,t:'Prince Edward Island charges no interest.'},
+QC:{add:.5,graceInt:true,grace:6,t:'Quebec charges prime plus 0.5%. Put the whole loan under Provincial, since Quebec has no federal part.'},
+SK:{add:0,graceInt:true,grace:6,t:'Saskatchewan charges prime on a floating rate, starting the day you leave school.'},
+XX:{add:null,graceInt:true,grace:6,t:''}};
+function bracketTax(inc,b,r){let t=0,prev=0;for(let i=0;i<r.length;i++){const top=i<b.length?b[i]:Infinity;if(inc>prev)t+=(Math.min(inc,top)-prev)*r[i];prev=top}return t}
+function fedBPA(inc){return inc<=181440?16452:inc>=258482?14829:16452-1623*(inc-181440)/77042}
+function ohp(ti){if(ti<=20000)return 0;if(ti<=36000)return Math.min(300,.06*(ti-20000));if(ti<=48000)return Math.min(450,300+.06*(ti-36000));if(ti<=72000)return Math.min(600,450+.25*(ti-48000));if(ti<=200000)return Math.min(750,600+.25*(ti-72000));return Math.min(900,750+.25*(ti-200000))}
+function tax(inc,code,flat){
+  if(inc<=0)return 0;
+  if(code==='XX')return inc*(flat||0)/100;
+  let fed=Math.max(0,bracketTax(inc,FED.b,FED.r)-.14*fedBPA(inc));
+  if(code==='QC')fed*=.835;
+  const p=PROV[code];let bpa=p.bpa;
+  if(code==='MB')bpa=inc<=200000?15780:inc>=400000?0:15780*(400000-inc)/200000;
+  if(code==='YT')bpa=fedBPA(inc);
+  let pt=Math.max(0,bracketTax(inc,p.b,p.r)-p.r[0]*bpa);
+  if(code==='ON')pt+=.2*Math.max(0,pt-5818)+.36*Math.max(0,pt-7446)+ohp(inc);
+  return fed+pt}
+function net(g,code,flat){return g-tax(g,code,flat)}
+function grossFor(target,code,flat){if(target<=0)return 0;let lo=0,hi=target*6+50000;for(let i=0;i<60;i++){const m=(lo+hi)/2;net(m,code,flat)<target?lo=m:hi=m}return hi}
+function simulate(o){
+  const r=o.rate/100/12,m1=Math.round(o.msYears*12),m2=Math.round(o.resYears*12);
+  let P=o.owed+(m1===0?o.more:0),I=0;const draw=m1?o.more/m1:0;
+  const pts=[{p:P,i:0}];let paidRes=0,paidStaff=0,staffYears=[],never=false,m3=0;
+  const pay=x=>{const a=Math.min(x,P+I),toI=Math.min(a,I);I-=toI;P-=a-toI;return a};
+  for(let m=0;m<m1;m++){P+=draw;I+=(P+I)*r;pts.push({p:P,i:I})}
+  const grad=P+I;
+  for(let m=0;m<m2;m++){I+=(P+I)*r;paidRes+=pay(o.resPay);pts.push({p:P,i:I})}
+  const owe=P+I,oweP=P,oweI=I;
+  while(P+I>0.005){
+    if(m3>=480){never=true;break}
+    I+=(P+I)*r;const a=pay(o.staffPay);paidStaff+=a;
+    const y=Math.floor(m3/12);staffYears[y]=(staffYears[y]||0)+a;m3++;pts.push({p:P,i:I})}
+  const borrowed=o.owed+o.more;
+  return{m1,m2,m3,pts,grad,owe,oweP,oweI,paidRes,paidStaff,staffYears,never,borrowed,interest:paidRes+paidStaff-borrowed,left:P+I}}
+/* Government student loans, month 0 = graduation. Federal is always 0%. */
+function simLoans(o){
+  const r=o.rate/100/12,n=Math.max(1,Math.round(o.term*12)),m2=o.m2;
+  let F=o.fed,V=o.prov;const bal=[F+V],pay=[];
+  const defer=o.mode==='defer',custom=o.mode==='custom';
+  const sF=defer||custom?Math.max(6,m2):6,sV=defer||custom?Math.max(o.grace,m2):o.grace;
+  let pF=0,pV=0,minF=0,minV=0,first=null,cap=0;
+  for(let k=0;F+V>0.005&&k<720;k++){
+    let paid=0;
+    if(!(defer&&k<sV)){if(k<o.grace){if(o.graceInt)V+=V*r}else V+=V*r}
+    if(k===sF){pF=F/n;minF=pF}
+    if(k===sV){pV=r>0?V*r/(1-Math.pow(1+r,-n)):V/n;minV=pV}
+    if(custom&&k>=6&&k<Math.max(sF,sV)){let c=o.custom;if(k>=o.grace&&k<sV){const a=Math.min(c,V);V-=a;c-=a;paid+=a}if(k<sF){const a=Math.min(c,F);F-=a;paid+=a}}
+    if(k>=sF&&F>0){const a=Math.min(pF,F);F-=a;paid+=a}
+    if(k>=sV&&V>0){const a=Math.min(pV,V);V-=a;paid+=a}
+    if(paid>0&&first===null)first=k;
+    pay.push(paid);bal.push(Math.max(0,F+V));cap=k}
+  const total=pay.reduce((a,b)=>a+b,0);
+  return{bal,pay,minF,minV,min:minF+minV,first:first===null?Math.min(sF,sV):first,months:pay.length,interest:Math.max(0,total-o.fed-o.prov),total,stuck:F+V>1}}
+function preTax(years,income,code,flat){
+  const n0=net(income,code,flat);let total=0,over=false;
+  for(const p of years){if(!p)continue;if(p>=n0){over=true;total+=income+(grossFor(p,code,flat)-grossFor(n0,code,flat))}else total+=income-grossFor(n0-p,code,flat)}
+  return{total,over}}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const money=n=>'$'+Math.round(n).toLocaleString('en-CA');
+const pct=n=>(Math.round(n*100)/100).toLocaleString('en-CA')+'%';
+const span=m=>{const y=Math.floor(m/12),r=m%12;return (y?y+(y===1?' year':' years'):'')+(y&&r?' ':'')+(r||!y?r+(r===1?' month':' months'):'')};
+const KEY='paybackmd:v1',FIELDS=['prime','spread','owed','more','msYears','resYears','resPay','staffPay','income','prov','flat','hasSL','slFed','slProv','slWhere','slRate','slTerm','slMode','slCustom'];
+function save(){try{const o={};FIELDS.forEach(i=>{const e=$(i);o[i]=e.type==='checkbox'?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');FIELDS.forEach(i=>{if(i in o){const e=$(i);if(e.type==='checkbox')e.checked=!!o[i];else e.value=o[i]}})}catch(e){}}
+let last=null;
+function run(){
+  const code=$('prov').value;$('flatWrap').hidden=code!=='XX';
+  const prime=Math.max(0,num('prime'));
+  const o={rate:Math.max(0,prime+num('spread')),owed:Math.max(0,num('owed')),more:Math.max(0,num('more')),msYears:Math.max(0,num('msYears')),resYears:Math.max(0,num('resYears')),resPay:Math.max(0,num('resPay')),staffPay:Math.max(0,num('staffPay'))};
+  const income=Math.max(0,num('income')),flat=num('flat');
+  const s=simulate(o);
+
+  /* student loans */
+  const has=$('hasSL').checked,w=$('slWhere').value,rule=SLP[w],mode=$('slMode').value;
+  $('slBody').style.display=has?'flex':'none';
+  $('slRateWrap').hidden=w!=='XX';$('slCustomWrap').hidden=mode!=='custom';
+  const slRate=w==='XX'?Math.max(0,num('slRate')):rule.add===null?0:prime+rule.add;
+  $('slRule').textContent=w==='XX'?'':rule.t+(rule.add!==null?' That is '+pct(slRate)+' today.':'');
+  $('slModeNote').textContent=mode==='defer'?'No payments and no interest growth while you train. Ontario asks for 5 years of practice in the province in return.':mode==='standard'?'The default everywhere. Residency does not count as being in school.':'';
+  const fed=has?Math.max(0,num('slFed')):0,prov=has?Math.max(0,num('slProv')):0;
+  const L=simLoans({fed,prov,rate:slRate,graceInt:rule.graceInt,grace:rule.grace,term:Math.min(14.5,Math.max(1,num('slTerm')||9.5)),mode,custom:Math.max(0,num('slCustom')),m2:s.m2});
+  $('sMin').textContent=money(L.min)+' a month';
+  $('sMinF').textContent=money(L.minF);$('sMinP').textContent=money(L.minV);
+  $('sMinPL').textContent='Provincial part'+(slRate>0?' at '+pct(slRate):', interest free');
+  $('sFirst').textContent=fed+prov>0?span(L.first)+' after graduation':'n/a';
+  $('sDone').textContent=fed+prov>0?(L.stuck?'Not within 60 years':span(L.months)+' after graduation'):'n/a';
+  $('sInt').textContent=money(L.interest);
+  $('sTip').textContent=fed+prov<=0?'':slRate>o.rate?'Your provincial loan charges more than your line of credit ('+pct(slRate)+' against '+pct(o.rate)+'). Extra money saves the most there.':'Your line of credit charges '+pct(o.rate)+', more than these loans. Paying only the minimum here and putting extra on the line saves the most interest.';
+
+  /* combine */
+  const slAt=k=>k<0?fed+prov:(k<L.bal.length?L.bal[k]:0);
+  const slOwe=slAt(s.m2),total=s.owe+slOwe;
+  let slResPay=0,cnt=0;for(let k=0;k<s.m2;k++){slResPay+=L.pay[k]||0;cnt++}
+  const slResAvg=cnt?slResPay/cnt:0;
+  const yrs=s.staffYears.slice();
+  for(let k=s.m2;k<L.pay.length;k++){const y=Math.floor((k-s.m2)/12);yrs[y]=(yrs[y]||0)+L.pay[k]}
+  for(let i=0;i<yrs.length;i++)yrs[i]=yrs[i]||0;
+  const slStaff=L.pay.slice(s.m2).reduce((a,b)=>a+b,0);
+  const end=Math.max(s.m1+s.m2+s.m3,fed+prov>0?s.m1+L.months:0);
+  last={s,L,end,fed,prov};
+
+  $('oRate').textContent=pct(o.rate);
+  $('oOwe').textContent=money(total);$('lTotal').textContent=money(total);
+  const wl=total>0?slOwe/total*100:0,wp=total>0?s.oweP/total*100:0,wn=total>0?s.oweI/total*100:0;
+  [['bL',wl],['bP',wp],['bN',wn],['mL',wl],['mP',wp],['mN',wn]].forEach(([i,v])=>$(i).style.width=v+'%');
+  $('rowL').hidden=!has;
+  $('oLoan').textContent=money(slOwe);$('oPrin').textContent=money(s.oweP);$('oInt').textContent=money(s.oweI);
+  $('oGrad').textContent=money(s.grad+fed+prov);
+  $('oGradS').textContent=money(s.grad-s.borrowed)+' of it is interest so far';
+  $('oResM').textContent=money(o.resPay+slResAvg);
+  $('oResS').textContent=has?money(o.resPay)+' on the line, '+money(slResAvg)+' on loans on average':'on the line of credit';
+  const wEl=$('oWarn');
+  if(s.never){
+    wEl.hidden=false;wEl.textContent='At '+money(o.staffPay)+' a month the line of credit is not cleared within 40 years. The first month of interest alone is '+money(s.owe*o.rate/1200)+'. Raise the staff payment.';
+    $('oFree').textContent='Not paid off';$('oFreeS').textContent=money(s.left)+' still owed after 40 years';
+  }else{
+    wEl.hidden=true;
+    const st=end-s.m1-s.m2;
+    $('oFree').textContent=st>0?span(st)+' into staff life':'By the end of residency';
+    $('oFreeS').textContent=span(end)+' from today';
+  }
+  const pt=preTax(yrs,income,code,flat),paidStaff=s.paidStaff+slStaff;
+  const where=code==='XX'?'at a '+pct(flat)+' tax rate':'in '+PROV[code].n;
+  $('oPre').textContent=money(pt.total);
+  $('oPreS').textContent='on a '+money(income)+' salary '+where;
+  $('oTaxA').innerHTML=paidStaff>0
+    ?'Clearing the '+money(total)+' takes <strong>'+money(paidStaff)+'</strong> in payments as staff. On a '+money(income)+' salary '+where+', those payments use up <strong>'+money(pt.total)+'</strong> of what you earn before tax.'+(pt.over?' Your payments are larger than your take-home pay at this salary, so the plan does not work as entered.':'')
+    :'Nothing is left to pay as staff with these numbers.';
+  $('oTaxB').textContent=total>0?'Put another way: a salary that did nothing except clear '+money(total)+' in one year would have to be '+money(grossFor(total,code,flat))+' '+where+'.':'';
+  $('tBor').textContent=money(s.borrowed);$('tSL').textContent=money(fed+prov);
+  $('tInt').textContent=s.never?'Still growing':money(s.interest);$('tSLI').textContent=money(L.interest);
+  $('tAll').textContent=s.never?'n/a':money(s.borrowed+s.interest+L.total);
+  $('tPer').textContent=s.never||!s.borrowed?'n/a':'$'+(s.interest/s.borrowed).toFixed(2);
+  draw();
+}
+function draw(){
+  if(!last)return;const {s,L,end,fed,prov}=last,box=$('chart');if(!box.clientWidth)return;
+  const W=Math.max(260,box.clientWidth),H=230,T=34,B=28,n=Math.max(end,s.pts.length-1)+1;
+  const sl=i=>{const k=i-s.m1;return k<0?fed+prov:(k<L.bal.length?L.bal[k]:0)},lp=i=>i<s.pts.length?s.pts[i]:{p:0,i:0};
+  let peak={v:0,i:0};const D=[];for(let i=0;i<n;i++){const a=sl(i),d=lp(i);D.push([a,a+d.p,a+d.p+d.i]);if(D[i][2]>peak.v)peak={v:D[i][2],i}}
+  const max=Math.max(1,peak.v)*1.1,x=i=>n>1?i/(n-1)*W:0,y=v=>T+(H-T-B)*(1-v/max),base=y(0);
+  const area=(lo,hi)=>{let d='';for(let i=0;i<n;i++)d+=(i?'L':'M')+x(i).toFixed(1)+' '+y(hi(i)).toFixed(1);for(let i=n-1;i>=0;i--)d+='L'+x(i).toFixed(1)+' '+y(lo(i)).toFixed(1);return d+'Z'};
+  const marks=[[0,'Today','start'],[s.m1,'Graduate','middle'],[s.m1+s.m2,'Residency ends','middle'],[n-1,s.never?'40 years on':'Debt free','end']];
+  let g='',lastX=-999;
+  marks.forEach(([i,t,anc],k)=>{const px=x(i);if(k&&k<3&&(px-lastX<64||W-px<64))return;if(k===3&&px-lastX<56)return;lastX=px;
+    if(k&&k<3)g+='<line class="ph" x1="'+px+'" x2="'+px+'" y1="'+T+'" y2="'+base+'"/>';
+    g+='<text x="'+px+'" y="'+(H-8)+'" text-anchor="'+anc+'">'+t+'</text>'});
+  const px=x(peak.i),anc=px>W-80?'end':px<80?'start':'middle';
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'"><path d="'+area(()=>0,i=>D[i][0])+'" fill="var(--loan)" opacity=".9"/><path d="'+area(i=>D[i][0],i=>D[i][1])+'" fill="var(--principal)" opacity=".9"/><path d="'+area(i=>D[i][1],i=>D[i][2])+'" fill="var(--interest)" opacity=".92"/><line class="ax" x1="0" x2="'+W+'" y1="'+base+'" y2="'+base+'"/>'+g+'<circle cx="'+px+'" cy="'+y(peak.v)+'" r="4" fill="var(--ink)"/><text class="phl" x="'+px+'" y="'+(y(peak.v)-10)+'" text-anchor="'+anc+'">Peak '+money(peak.v)+'</text></svg>';
+}
+function show(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+  scrollTo(0,0);if(v==='summary')draw();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+['fLoc','fLoans'].forEach(f=>{$(f).addEventListener('input',()=>{run();save()});$(f).addEventListener('change',()=>{run();save()});$(f).addEventListener('submit',e=>e.preventDefault())});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,120)});
+load();run();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
