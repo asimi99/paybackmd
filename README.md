@@ -1,4 +1,6 @@
-# PaybackMD
+# MD Debt Planner
+
+Live: https://asimi99.github.io/paybackmd/
 
 A free calculator for Canadian medical students.
 
