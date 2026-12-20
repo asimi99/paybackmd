@@ -15,7 +15,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f4f5f7;--surface:#ffffff;--ink:#111827;--muted:#5b6472;--line:#e3e6ea;--accent:#1f3a5f;--bar:#ffffff;--barink:#111827;--principal:#1f3a5f;--interest:#c2410c;--loan:#8794a8;--warn:#9a3412;
 --display:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--body:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;--tab:60px}
@@ -28,20 +28,22 @@ h2{font-size:1.15rem;font-weight:600}
 a{color:var(--accent)}
 .muted{color:var(--muted)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tabs button,button.link{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+.tabs button:active,button.link:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:opacity,background-color,border-color,color!important}.tabs button:active,button.link:active{transform:none}}
 
 .app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
 .top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--barink);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
 @media (min-width:700px){.app{border-inline:1px solid var(--line)}}
 .brand{display:flex;align-items:center;gap:10px}
 .brand svg{flex:none}
-.brand b{font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+.brand b{font-weight:600;font-size:1.05rem}
 .brand span{margin-left:auto;font-size:.8rem;color:var(--muted)}
 .live{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
 .live small{font-size:.8rem;color:var(--muted)}
-.live strong{font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.live strong{font-weight:600;font-size:1.35rem}
 .mini{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:8px}
-.mini i{display:block;height:100%;transition:width .25s}
+.mini i{display:block;height:100%}
 
 .views{flex:1;padding:16px 16px calc(var(--tab) + 28px + env(safe-area-inset-bottom))}
 .view{display:none;flex-direction:column;gap:14px}
@@ -55,9 +57,9 @@ a{color:var(--accent)}
 .tabs button[aria-selected="true"] svg{stroke-width:2.3}
 
 .label{font-size:.85rem;font-weight:500;color:var(--muted)}
-.big{font-weight:700;font-size:clamp(2.1rem,10vw,2.9rem);line-height:1.05;letter-spacing:-.025em;margin-top:4px}
+.big{font-weight:600;font-size:clamp(2.1rem,10vw,2.9rem);line-height:1.05;letter-spacing:-.025em;margin-top:4px}
 .split{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--line);margin-top:14px}
-.split i{display:block;height:100%;transition:width .25s}
+.split i{display:block;height:100%}
 .c-p{background:var(--principal)}.c-n{background:var(--interest)}.c-l{background:var(--loan)}
 .legend{display:flex;flex-direction:column;gap:6px;font-size:.92rem;margin-top:12px}
 .legend div{display:flex;justify-content:space-between;gap:10px}
@@ -79,7 +81,7 @@ a{color:var(--accent)}
 .keys{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;margin-top:6px}
 
 .say p{margin:8px 0 0}
-.say strong{font-weight:700}
+.say strong{font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:.93rem}
 td,th{padding:8px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 tr:first-child td,tr:first-child th{border-top:0}
@@ -100,7 +102,7 @@ legend{font-family:var(--display);font-weight:600;font-size:1.02rem;padding:0 6p
 .in input,.in select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums;padding:10px 6px;outline:none}
 .in select{padding-left:0}
 .note{margin-top:12px;font-size:.95rem}
-.note b{color:var(--ink);font-weight:700}
+.note b{color:var(--ink);font-weight:600}
 .switch{display:flex;align-items:center;gap:12px;font-weight:500}
 .switch input{width:22px;height:22px;accent-color:var(--accent)}
 .rules h3{font-size:1rem;font-weight:600}
@@ -200,7 +202,7 @@ legend{font-family:var(--display);font-weight:600;font-size:1.02rem;padding:0 6p
       <div class="f">
         <label for="more">Still expect to borrow</label>
         <div class="in"><span>$</span><input id="more" type="number" inputmode="numeric" step="1000" min="0" value="120000"></div>
-        <small>Spread evenly until you graduate.</small>
+        <small>Spread evenly until you graduate</small>
       </div>
       <div class="f">
         <label for="msYears">Years until graduation</label>
@@ -248,7 +250,7 @@ legend{font-family:var(--display);font-weight:600;font-size:1.02rem;padding:0 6p
       <div class="f wide" id="flatWrap" hidden>
         <label for="flat">Your tax rate on this money</label>
         <div class="in"><input id="flat" type="number" inputmode="decimal" step="0.5" min="0" max="80" value="45"><span>%</span></div>
-        <small>For work outside Canada, or a number from your accountant.</small>
+        <small>For work outside Canada, or a number from your accountant</small>
       </div>
     </div>
   </fieldset>
@@ -298,7 +300,7 @@ legend{font-family:var(--display);font-weight:600;font-size:1.02rem;padding:0 6p
       <div class="f wide" id="slRateWrap" hidden>
         <label for="slRate">Interest rate on your provincial loan</label>
         <div class="in"><input id="slRate" type="number" inputmode="decimal" step="0.05" min="0" max="25" value="0"><span>%</span></div>
-        <small>Use this for the territories or any loan with its own terms.</small>
+        <small>Use this for the territories or any loan with its own terms</small>
       </div>
     </div>
   </fieldset>
